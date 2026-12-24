@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FPCS Unified Data Dashboard — Interactive Prototype by DynamicDuo LLC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Subtle Prototype Ribbon -->
+  <div class="proto-ribbon">
+    <div class="proto-ribbon-left">
+      <span class="proto-badge">Interactive Prototype</span>
+      <span>Built by <strong>DynamicDuo LLC</strong> for Friendship Public Charter School — Unified Data Dashboard RFP</span>
+      <span style="opacity:0.75;">· Illustrative Sample Data (FERPA-Safe Synthetic Records)</span>
+    </div>
+    <div class="proto-ribbon-right">
+      <span class="sso-pill"><span class="sso-dot"></span>SSO: Google Workspace / Entra ID</span>
+      <span class="mono">Warehouse Sync: 06:00 AM ET</span>
+    </div>
+  </div>
+
+  <!-- Sticky Application Header -->
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div>
+          <div class="brand-title">Unified Scholar Data Dashboard</div>
+          <div class="brand-sub">Washington, DC Charter Network · PreK3–12 Analytics Prototype</div>
+        </div>
+      </div>
+
+      <div class="role-switcher" role="tablist" aria-label="User Role View">
+        <button class="role-btn active" data-role="executive" role="tab" aria-selected="true">
+          Network Executive <span class="role-tag">ALL</span>
+        </button>
+        <button class="role-btn" data-role="principal" role="tab" aria-selected="false">
+          Campus Principal <span class="role-tag">SITE</span>
+        </button>
+        <button class="role-btn" data-role="instructional" role="tab" aria-selected="false">
+          Instructional Lead <span class="role-tag">ACADEMIC</span>
+        </button>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn" id="btnExportModal">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Executive Summary
+        </button>
+        <button class="btn btn-primary" id="btnDownloadCsv">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export CSV
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Filter & Sub-Navigation Bar -->
+  <div class="filter-bar">
+    <div class="filter-inner">
+      <div class="filter-controls">
+        <div class="filter-group">
+          <label class="filter-label" for="campusFilter">Campus</label>
+          <select id="campusFilter"></select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label" for="gradeFilter">Grade Band</label>
+          <select id="gradeFilter">
+            <option value="all">All Grades (PreK3–12)</option>
+            <option value="elem">Elementary (PreK3–5)</option>
+            <option value="middle">Middle (6–8)</option>
+            <option value="high">High School (9–12)</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label" for="termFilter">School Year</label>
+          <select id="termFilter">
+            <option value="sy2627">SY 2026–27 (Current YTD)</option>
+            <option value="sy2526">SY 2025–26 (Full Year)</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label" for="riskFilter">Alert Tier</label>
+          <select id="riskFilter">
+            <option value="all">All Alert Tiers</option>
+            <option value="3">Tier 3 — Intensive</option>
+            <option value="2">Tier 2 — Watchlist</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="view-tabs" role="tablist" aria-label="Workspace Section">
+        <button class="tab-btn active" data-tab="overview">Dashboard Overview</button>
+        <button class="tab-btn" data-tab="alerts">Early-Warning Queue</button>
+        <button class="tab-btn" data-tab="warehouse">Data Warehouse &amp; Pipelines</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- Role Context Strip -->
+    <section class="role-context" id="roleContext"></section>
+
+    <!-- 5-Column Swiss Grid KPI Row -->
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <!-- TAB 1: OVERVIEW -->
+    <div id="tab-overview">
+      <div class="grid-2">
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Monthly Attendance (ADA) &amp; Chronic Absenteeism Trend</h2>
+              <div class="panel-sub" id="attChartSub">Network-wide daily attendance vs. 95.0% target &amp; chronic absenteeism rate</div>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><span class="swatch" style="background:#13294B"></span>ADA %</span>
+              <span class="legend-item"><span class="swatch" style="background:#E5A823"></span>95% Target</span>
+              <span class="legend-item"><span class="swatch" style="background:#C83E3B"></span>Chronic Abs %</span>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="chart-wrap" id="attendanceChart"></div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Cohort Growth &amp; Support Tier Distribution</h2>
+              <div class="panel-sub">Unified Golden Scholar Record across Attendance, ELA &amp; Math</div>
+            </div>
+          </div>
+          <div class="panel-body" id="tierBreakdown"></div>
+        </article>
+      </div>
+
+      <div class="grid-2-eq">
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title" id="profChartTitle">ELA &amp; Math Proficiency by Campus</h2>
+              <div class="panel-sub">DC CAPE / NWEA MAP aligned benchmark proficiency % (illustrative sample)</div>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><span class="swatch" style="background:#13294B"></span>ELA %</span>
+              <span class="legend-item"><span class="swatch" style="background:#0E8A7D"></span>Math %</span>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="chart-wrap" id="proficiencyChart"></div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Cohort Growth Trajectory (Fall → Winter → Spring)</h2>
+              <div class="panel-sub">Median NWEA MAP RIT Conditional Growth Percentile by grade band</div>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><span class="swatch" style="background:#0E8A7D"></span>ELA Growth</span>
+              <span class="legend-item"><span class="swatch" style="background:#E5A823"></span>Math Growth</span>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="chart-wrap" id="growthChart"></div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Campus Scorecard Table -->
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Campus Performance &amp; Equity Scorecard</h2>
+            <div class="panel-sub">Click any campus row to drill into Principal view · All figures are illustrative sample data</div>
+          </div>
+          <input type="search" id="campusSearch" placeholder="Filter campuses..." aria-label="Filter campuses" />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Campus</th>
+                <th>Grades</th>
+                <th>Ward</th>
+                <th>Scholars</th>
+                <th>ADA %</th>
+                <th>Chronic Abs %</th>
+                <th>ELA Prof %</th>
+                <th>Math Prof %</th>
+                <th>Growth %ile</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="campusTableBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </div>
+
+    <!-- TAB 2: EARLY-WARNING QUEUE -->
+    <div id="tab-alerts" class="hidden">
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Chronic Absenteeism &amp; Academic Early-Warning Queue</h2>
+            <div class="panel-sub">FERPA-safe anonymized scholar IDs · Unified across PowerSchool SIS, Attendance, NWEA MAP &amp; LMS</div>
+          </div>
+          <input type="search" id="scholarSearch" placeholder="Search scholar ID or flag..." aria-label="Search scholar ID" />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Scholar ID</th>
+                <th>Campus</th>
+                <th>Grade</th>
+                <th>Risk Tier</th>
+                <th>YTD Attendance</th>
+                <th>Absences</th>
+                <th>ELA / Math Growth</th>
+                <th>Primary Early-Warning Signal</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="alertTableBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </div>
+
+    <!-- TAB 3: DATA WAREHOUSE & PIPELINES -->
+    <div id="tab-warehouse" class="hidden">
+      <article class="panel" style="margin-bottom:18px;">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Unified Data Warehouse &amp; Automated Integration Pipelines</h2>
+            <div class="panel-sub">Proposed architecture: PostgreSQL / DuckDB or BigQuery/Snowflake warehouse + dbt transformations + Golden Scholar ID resolution (100% FPCS-owned code)</div>
+          </div>
+          <span class="rbac-badge">FERPA &amp; DC Student Privacy Compliant</span>
+        </div>
+        <div class="panel-body">
+          <div class="pipeline-grid" id="pipelineGrid"></div>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer class="footer-note">
+    <div><strong>DynamicDuo LLC</strong> · Interactive Prototype for Friendship Public Charter School Unified Data Dashboard RFP · No official FPCS logo used per RFP Association clause.</div>
+    <div class="mono">Illustrative Sample Data · Zero Real Student PII · WCAG 2.1 AA Ready</div>
+  </footer>
+
+  <!-- Chart Tooltip -->
+  <div class="chart-tooltip" id="chartTooltip"></div>
+
+  <!-- Executive Summary Export Modal -->
+  <div class="backdrop" id="exportBackdrop" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title" id="exportModalTitle">Executive Summary Preview (Illustrative Sample Data)</div>
+        <button class="modal-close" id="closeExportModal" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-top:0; font-size:12.5px; color:var(--ink-secondary);">
+          Generated dynamically from your active role, campus, grade-band, and school year filters. Ready for leadership briefings or Board packets.
+        </p>
+        <pre class="summary-pre" id="summaryPre"></pre>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" id="btnCopyBrief">Copy Summary</button>
+        <button class="btn btn-teal" id="btnPrintBrief">Print / Save PDF</button>
+        <button class="btn btn-primary" id="btnDoneModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scholar Golden Record Modal -->
+  <div class="backdrop" id="scholarBackdrop" role="dialog" aria-modal="true" aria-labelledby="scholarModalTitle">
+    <div class="modal" style="max-width:600px;">
+      <div class="modal-head">
+        <div class="modal-title" id="scholarModalTitle">Unified Golden Scholar Record</div>
+        <button class="modal-close" id="closeScholarModal" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body" id="scholarModalBody"></div>
+      <div class="modal-foot">
+        <button class="btn btn-teal" id="btnLogOutreach">Mark Outreach Logged</button>
+        <button class="btn btn-primary" id="btnCloseScholar">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
