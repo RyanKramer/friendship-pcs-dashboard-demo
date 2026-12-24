@@ -373,9 +373,17 @@ function renderCampusTable(list) {
       <td class="mono">${c.ela.toFixed(1)}%</td>
       <td class="mono">${c.math.toFixed(1)}%</td>
       <td class="mono">${c.growth}th</td>
-      <td><button class="action-link" data-drill="${c.id}">Principal View →</button></td>
+      <td><div class="row-actions"><button class="action-link" data-drill="${c.id}">Principal</button><button class="action-link action-scholar" data-campus-scholar="${c.id}">Scholar Drawer →</button></div></td>
     </tr>
   `).join("") || '<tr><td colspan="10" style="text-align:center;color:var(--ink-muted);padding:24px;">No campuses match the selected filters.</td></tr>';
+
+  document.querySelectorAll("[data-campus-scholar]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const cid = btn.dataset.campusScholar;
+      const match = SCHOLARS.find(s => s.campusId === cid) || SCHOLARS[0];
+      if (match) openScholarModal(match.id);
+    });
+  });
 
   document.querySelectorAll("[data-drill]").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -401,7 +409,7 @@ function renderAlertTable(scholars) {
         <td class="mono">${s.absences} days</td>
         <td class="mono">ELA ${s.elaGrowth}th / Math ${s.mathGrowth}th</td>
         <td>${s.signal}</td>
-        <td><button class="action-link" data-scholar="${s.id}">Golden Record</button></td>
+        <td><button class="action-link action-scholar" data-scholar="${s.id}">Scholar Drill-Down →</button></td>
       </tr>
     `;
   }).join("") || '<tr><td colspan="9" style="text-align:center;color:var(--ink-muted);padding:24px;">No scholars match the active alert filters.</td></tr>';
@@ -428,29 +436,148 @@ function renderPipelines() {
   `).join("");
 }
 
+function ensureScholarDrillData(s) {
+  if (s._drillReady) return;
+  const baseAda = s.ada;
+  s.monthlyAda = [
+    { m: "Sep", v: Math.min(99, +(baseAda + 3.2).toFixed(1)) },
+    { m: "Oct", v: Math.min(99, +(baseAda + 1.4).toFixed(1)) },
+    { m: "Nov", v: Math.max(68, +(baseAda - 1.1).toFixed(1)) },
+    { m: "Dec", v: +baseAda.toFixed(1) }
+  ];
+  const baseRitEla = 192 + (Number(s.grade) || 6) * 3;
+  const baseRitMath = 188 + (Number(s.grade) || 6) * 3;
+  s.assessments = {
+    mapEla: { fall: baseRitEla - 5, winter: baseRitEla, springGoal: baseRitEla + 7, pct: s.elaGrowth },
+    mapMath: { fall: baseRitMath - 4, winter: baseRitMath, springGoal: baseRitMath + 6, pct: s.mathGrowth },
+    parccLevel: s.tier === 3 ? "Level 2 (Partially Met — Targeted Support)" : s.tier === 2 ? "Level 3 (Approaching Expectations)" : "Level 4 (Met Expectations)"
+  };
+  s.interventions = s.tier === 3 ? [
+    { name: "Tier 3 Attendance Check-In / Check-Out (CICO)", owner: "Attendance Counselor", status: "Active" },
+    { name: "Small-Group Foundational Reading / Math Lab (4x/wk)", owner: "Interventionist", status: "Active" },
+    { name: "Family Care Coordination & Transit Barrier Check", owner: "Social Worker", status: "Scheduled" }
+  ] : [
+    { name: "Tier 2 Targeted MAP Skill Group (2x/wk)", owner: "Instructional Coach", status: "Active" },
+    { name: "Weekly Advisory Goal-Setting Conference", owner: "Homeroom Advisor", status: "Monitoring" }
+  ];
+  s.notes = [
+    { date: "Dec 18, 2026", author: "Ms. R. Carter (Counselor)", text: "Scholar engaged strongly in advisory; morning transit delay noted on Mondays." },
+    { date: "Dec 11, 2026", author: "Mr. D. Brooks (ELA Lead)", text: "Showed +5 RIT gain on winter MAP informational text strand after small-group work." }
+  ];
+  s.outreachLog = [
+    { date: "Dec 19, 2026 · 3:15 PM", channel: "Phone Call", summary: "Spoke with guardian; confirmed winter break reading packet & January morning check-in." },
+    { date: "Dec 10, 2026 · 9:40 AM", channel: "SMS / ParentSquare", summary: "Shared biweekly attendance summary and positive advisory recognition." }
+  ];
+  s._drillReady = true;
+}
+
+function renderScholarDrawerBody(s) {
+  ensureScholarDrillData(s);
+  const camp = CAMPUSES.find(c => c.id === s.campusId)?.name || s.campusId;
+  const barsHtml = s.monthlyAda.map(pt => {
+    const h = Math.max(18, Math.round(((pt.v - 65) / 35) * 76));
+    const col = pt.v >= 95 ? "#0E8A7D" : pt.v >= 90 ? "#E5A823" : "#C93B3B";
+    return `
+      <div class="mini-bar-col">
+        <span class="mono mini-bar-val">${pt.v}%</span>
+        <div class="mini-bar-track"><div class="mini-bar-fill" style="height:${h}px;background:${col}"></div></div>
+        <span class="mini-bar-lbl">${pt.m}</span>
+      </div>
+    `;
+  }).join("");
+
+  document.getElementById("scholarModalTitle").textContent = `Scholar Drill-Down — ${s.id} (Illustrative Sample)`;
+  document.getElementById("scholarModalBody").innerHTML = `
+    <div class="ferpa-banner" role="note">
+      <strong>FERPA-Safe Synthetic Sample Record:</strong> Illustrative scholar profile for RFP evaluation — zero real student PII.
+    </div>
+
+    <div class="drill-kpi-grid">
+      <div class="pipe-card"><div class="pipe-stat-lbl">Campus</div><div style="font-weight:700;color:var(--navy)">${camp}</div></div>
+      <div class="pipe-card"><div class="pipe-stat-lbl">Grade &amp; MTSS Tier</div><div><span class="mono">Grade ${s.grade}</span> · <span class="tier-pill tier-${s.tier}">MTSS Tier ${s.tier}</span></div></div>
+      <div class="pipe-card"><div class="pipe-stat-lbl">YTD Attendance</div><div class="mono" style="font-weight:700">${s.ada.toFixed(1)}% (${s.absences} absences)</div></div>
+      <div class="pipe-card"><div class="pipe-stat-lbl">PARCC Readiness</div><div style="font-size:12px;font-weight:600">${s.assessments.parccLevel}</div></div>
+    </div>
+
+    <div class="drill-two-col">
+      <div class="pipe-card">
+        <div class="pipe-stat-lbl">Monthly Attendance Trend (Target 95%)</div>
+        <div class="mini-bar-chart">${barsHtml}</div>
+      </div>
+      <div class="pipe-card">
+        <div class="pipe-stat-lbl">NWEA MAP Growth Trajectory (RIT)</div>
+        <div class="map-traj-row">
+          <span><strong>ELA</strong> (${s.assessments.mapEla.pct}th %ile)</span>
+          <span class="mono">Fall ${s.assessments.mapEla.fall} → Win ${s.assessments.mapEla.winter} → Goal ${s.assessments.mapEla.springGoal}</span>
+        </div>
+        <div class="map-traj-row">
+          <span><strong>Math</strong> (${s.assessments.mapMath.pct}th %ile)</span>
+          <span class="mono">Fall ${s.assessments.mapMath.fall} → Win ${s.assessments.mapMath.winter} → Goal ${s.assessments.mapMath.springGoal}</span>
+        </div>
+        <div style="margin-top:8px;font-size:11.5px;color:var(--ink-muted)">Signal: ${s.signal}</div>
+      </div>
+    </div>
+
+    <div class="pipe-card" style="margin-bottom:12px;">
+      <div class="pipe-stat-lbl">Active MTSS Tier ${s.tier} Interventions</div>
+      <ul class="drill-list">
+        ${s.interventions.map(iv => `<li><span><strong>${iv.name}</strong> <span class="muted-xs">(${iv.owner})</span></span><span class="pipe-status">${iv.status}</span></li>`).join("")}
+      </ul>
+    </div>
+
+    <div class="pipe-card" style="margin-bottom:12px;">
+      <div class="pipe-stat-lbl">Counselor &amp; Teacher Notes</div>
+      <ul class="drill-notes-list">
+        ${s.notes.map(n => `<li><div class="muted-xs"><strong>${n.author}</strong> · ${n.date}</div><div>${n.text}</div></li>`).join("")}
+      </ul>
+      <div class="drill-inline-form">
+        <input type="text" id="newScholarNoteInput" placeholder="Add illustrative counselor/teacher note..." aria-label="Add counselor or teacher note" />
+        <button type="button" class="btn" id="btnAddScholarNote">Add Note</button>
+      </div>
+    </div>
+
+    <div class="pipe-card">
+      <div class="pipe-stat-lbl">Family Outreach Log · <span id="outreachStatus" class="mono" style="color:var(--teal-ink);">${s.outreach}</span></div>
+      <ul class="drill-notes-list">
+        ${s.outreachLog.map(o => `<li><div class="muted-xs"><strong>${o.channel}</strong> · ${o.date}</div><div>${o.summary}</div></li>`).join("")}
+      </ul>
+      <div class="drill-inline-form">
+        <select id="outreachChannelSelect" aria-label="Outreach channel">
+          <option value="Phone Call">Phone Call</option>
+          <option value="SMS / ParentSquare">SMS / ParentSquare</option>
+          <option value="Home Visit">Home Visit</option>
+          <option value="Family Conference">Family Conference</option>
+        </select>
+        <input type="text" id="newOutreachInput" placeholder="Log family outreach note..." aria-label="Family outreach note" />
+        <button type="button" class="btn btn-primary" id="btnAddOutreachEntry">Log</button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("btnAddScholarNote")?.addEventListener("click", () => {
+    const inp = document.getElementById("newScholarNoteInput");
+    const txt = (inp?.value || "").trim();
+    if (!txt) return;
+    s.notes.unshift({ date: "Dec 23, 2026", author: "Staff Demo User", text: txt });
+    renderScholarDrawerBody(s);
+  });
+
+  document.getElementById("btnAddOutreachEntry")?.addEventListener("click", () => {
+    const ch = document.getElementById("outreachChannelSelect")?.value || "Phone Call";
+    const inp = document.getElementById("newOutreachInput");
+    const txt = (inp?.value || "").trim() || "Completed family check-in regarding attendance and winter MAP goals.";
+    const ts = "Dec 23, 2026 · " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    s.outreachLog.unshift({ date: ts, channel: ch, summary: txt });
+    s.outreach = ch + " logged (" + ts + ")";
+    renderScholarDrawerBody(s);
+  });
+}
+
 function openScholarModal(id) {
   const s = SCHOLARS.find(x => x.id === id);
   if (!s) return;
   state.selectedScholarId = id;
-  const camp = CAMPUSES.find(c => c.id === s.campusId)?.name || s.campusId;
-  document.getElementById("scholarModalTitle").textContent = `Unified Golden Record — ${s.id} (Illustrative)`;
-  document.getElementById("scholarModalBody").innerHTML = `
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
-      <div class="pipe-card"><div class="pipe-stat-lbl">Campus</div><div style="font-weight:700;color:var(--navy)">${camp}</div></div>
-      <div class="pipe-card"><div class="pipe-stat-lbl">Grade &amp; MTSS Tier</div><div><span class="mono">Grade ${s.grade}</span> · <span class="tier-pill tier-${s.tier}">Tier ${s.tier}</span></div></div>
-      <div class="pipe-card"><div class="pipe-stat-lbl">YTD Attendance / Absences</div><div class="mono" style="font-weight:700">${s.ada.toFixed(1)}% (${s.absences} days missed)</div></div>
-      <div class="pipe-card"><div class="pipe-stat-lbl">NWEA MAP Growth</div><div class="mono" style="font-weight:700">ELA ${s.elaGrowth}th · Math ${s.mathGrowth}th</div></div>
-    </div>
-    <div class="pipe-card" style="margin-bottom:12px;">
-      <div class="pipe-stat-lbl">Primary Early-Warning Signal</div>
-      <div style="margin-top:4px;font-weight:600;color:var(--ink)">${s.signal}</div>
-    </div>
-    <div class="pipe-card">
-      <div class="pipe-stat-lbl">Unified Data Lineage &amp; Intervention Status</div>
-      <div style="margin-top:4px;font-size:12.5px;">Joined Sources: <strong>${s.sources}</strong></div>
-      <div style="margin-top:4px;font-size:12.5px;">Current Status: <span id="outreachStatus" class="mono" style="color:var(--teal-ink);font-weight:600;">${s.outreach}</span></div>
-    </div>
-  `;
+  renderScholarDrawerBody(s);
   document.getElementById("scholarBackdrop").classList.add("open");
 }
 
@@ -582,6 +709,61 @@ document.addEventListener("DOMContentLoaded", () => {
       if (el) el.textContent = s.outreach;
     }
   });
+
+
+  // ==================== WCAG 2.1 AA ACCESSIBILITY TOOLBAR ====================
+  const A11Y_KEY = "fpcs_a11y_prefs_v1";
+  const a11yPrefs = (() => {
+    try { return JSON.parse(localStorage.getItem(A11Y_KEY) || "{}"); } catch { return {}; }
+  })();
+
+  function applyA11yPrefs() {
+    const font = a11yPrefs.font || "100";
+    const contrast = Boolean(a11yPrefs.contrast);
+    const focus = Boolean(a11yPrefs.focus);
+    document.documentElement.setAttribute("data-a11y-font", font);
+    document.documentElement.classList.toggle("a11y-high-contrast", contrast);
+    document.documentElement.classList.toggle("a11y-enhanced-focus", focus);
+
+    document.querySelectorAll("[data-a11y-font]").forEach(btn => {
+      const active = btn.dataset.a11yFont === font;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
+    const hcBtn = document.getElementById("btnHighContrast");
+    if (hcBtn) {
+      hcBtn.classList.toggle("active", contrast);
+      hcBtn.setAttribute("aria-pressed", String(contrast));
+    }
+    const fcBtn = document.getElementById("btnFocusOutlines");
+    if (fcBtn) {
+      fcBtn.classList.toggle("active", focus);
+      fcBtn.setAttribute("aria-pressed", String(focus));
+    }
+    try { localStorage.setItem(A11Y_KEY, JSON.stringify({ font, contrast, focus })); } catch {}
+  }
+
+  document.querySelectorAll("[data-a11y-font]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      a11yPrefs.font = btn.dataset.a11yFont;
+      applyA11yPrefs();
+    });
+  });
+  document.getElementById("btnHighContrast")?.addEventListener("click", () => {
+    a11yPrefs.contrast = !a11yPrefs.contrast;
+    applyA11yPrefs();
+  });
+  document.getElementById("btnFocusOutlines")?.addEventListener("click", () => {
+    a11yPrefs.focus = !a11yPrefs.focus;
+    applyA11yPrefs();
+  });
+  document.getElementById("btnResetA11y")?.addEventListener("click", () => {
+    a11yPrefs.font = "100";
+    a11yPrefs.contrast = false;
+    a11yPrefs.focus = false;
+    applyA11yPrefs();
+  });
+  applyA11yPrefs();
 
   render();
 });

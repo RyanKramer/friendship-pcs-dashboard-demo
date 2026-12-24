@@ -23,6 +23,24 @@
     </div>
   </div>
 
+
+  <!-- WCAG 2.1 AA Accessibility Toolbar -->
+  <div class="a11y-toolbar" role="region" aria-label="WCAG 2.1 AA Accessibility Controls">
+    <div class="a11y-toolbar-inner">
+      <div class="a11y-group">
+        <span class="a11y-label">WCAG 2.1 AA Display:</span>
+        <button type="button" class="a11y-btn active" data-a11y-font="100" aria-pressed="true">100%</button>
+        <button type="button" class="a11y-btn" data-a11y-font="115" aria-pressed="false">115%</button>
+        <button type="button" class="a11y-btn" data-a11y-font="130" aria-pressed="false">130%</button>
+      </div>
+      <div class="a11y-group">
+        <button type="button" class="a11y-btn" id="btnHighContrast" aria-pressed="false">High Contrast</button>
+        <button type="button" class="a11y-btn" id="btnFocusOutlines" aria-pressed="false">Enhanced Keyboard Focus</button>
+        <button type="button" class="a11y-btn a11y-reset" id="btnResetA11y">Reset</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Sticky Application Header -->
   <header class="app-header">
     <div class="header-top">
@@ -181,7 +199,7 @@
         <div class="panel-head">
           <div>
             <h2 class="panel-title">Campus Performance &amp; Equity Scorecard</h2>
-            <div class="panel-sub">Click any campus row to drill into Principal view · All figures are illustrative sample data</div>
+            <div class="panel-sub">Click Principal View or inspect a campus's synthetic sample scholar in the MTSS Drill-Down Drawer · All figures are illustrative FERPA-safe sample data</div>
           </div>
           <input type="search" id="campusSearch" placeholder="Filter campuses..." aria-label="Filter campuses" />
         </div>
