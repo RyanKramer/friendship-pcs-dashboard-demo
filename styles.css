@@ -16,7 +16,7 @@
   --alert-soft: #FCECEB;
   --ink: #111D30;
   --ink-secondary: #4A5A73;
-  --ink-muted: #73839C;
+  --ink-muted: #56657C;
   --border: #DCE3EE;
   --border-strong: #C3CFE0;
   --radius: 8px;
@@ -410,7 +410,7 @@ select:focus, input[type="search"]:focus {
 }
 .delta.up { background: var(--teal-soft); color: var(--teal-ink); }
 .delta.warn { background: var(--gold-soft); color: var(--gold-ink); }
-.delta.down { background: var(--alert-soft); color: var(--alert); }
+.delta.down { background: var(--alert-soft); color: #9B2C2A; }
 
 /* Swiss Grid Panels */
 .grid-2 {
@@ -545,7 +545,7 @@ tr:hover td { background: #F9FBFE; }
   padding: 2px 8px;
   border-radius: 99px;
 }
-.tier-3 { background: var(--alert-soft); color: var(--alert); }
+.tier-3 { background: var(--alert-soft); color: #9B2C2A; }
 .tier-2 { background: var(--gold-soft); color: var(--gold-ink); }
 .tier-1 { background: var(--teal-soft); color: var(--teal-ink); }
 
@@ -839,7 +839,7 @@ html.a11y-enhanced-focus *:focus-visible {
   align-items: center;
 }
 .action-scholar {
-  color: #0E8A7D;
+  color: #0A635A;
   font-weight: 700;
 }
 .drawer-backdrop {
@@ -974,4 +974,27 @@ html.a11y-enhanced-focus *:focus-visible {
   }
   .filter-group { width: 100%; }
   .filter-group select { width: 100%; }
+}
+
+/* Mobile polish + WCAG contrast fixes */
+.role-tag { opacity: 1; }
+.role-btn.active .role-tag { opacity: 0.9; }
+.a11y-toolbar-controls { display: contents; }
+.a11y-panel-toggle { display: none; }
+@media (max-width: 760px) {
+  .proto-ribbon { padding: 6px 14px; gap: 4px; flex-direction: row; align-items: center; flex-wrap: wrap; }
+  .proto-ribbon-left { gap: 6px; font-size: 11.5px; line-height: 1.35; }
+  .proto-ribbon-left > span[style] { display: none; }
+  .proto-ribbon-right { display: none; }
+  .a11y-toolbar { padding: 5px 14px; }
+  .a11y-toolbar-inner { gap: 6px; }
+  .a11y-panel-toggle {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 14px;
+    background: #FFFFFF; color: #13294B; border: 1px solid #C3CFE0; border-radius: 999px;
+    font: inherit; font-size: 0.86rem; font-weight: 600; cursor: pointer;
+  }
+  .a11y-panel-toggle[aria-expanded="true"] { background: #13294B; color: #FFFFFF; border-color: #13294B; }
+  .a11y-toolbar-controls { display: none; flex-basis: 100%; width: 100%; flex-wrap: wrap; gap: 8px; padding: 4px 0 6px; }
+  .a11y-toolbar.is-open .a11y-toolbar-controls { display: flex; }
+  .a11y-btn { min-height: 40px; }
 }

@@ -27,6 +27,8 @@
   <!-- WCAG 2.1 AA Accessibility Toolbar -->
   <div class="a11y-toolbar" role="region" aria-label="WCAG 2.1 AA Accessibility Controls">
     <div class="a11y-toolbar-inner">
+      <button type="button" class="a11y-panel-toggle" id="a11yPanelToggle" aria-expanded="false" aria-controls="a11yToolbarControls"><span aria-hidden="true">Aa</span> Display options</button>
+      <div class="a11y-toolbar-controls" id="a11yToolbarControls">
       <div class="a11y-group">
         <span class="a11y-label">WCAG 2.1 AA Display:</span>
         <button type="button" class="a11y-btn active" data-a11y-font="100" aria-pressed="true">100%</button>
@@ -38,6 +40,7 @@
         <button type="button" class="a11y-btn" id="btnFocusOutlines" aria-pressed="false">Enhanced Keyboard Focus</button>
         <button type="button" class="a11y-btn a11y-reset" id="btnResetA11y">Reset</button>
       </div>
+    </div>
     </div>
   </div>
 
@@ -114,9 +117,9 @@
       </div>
 
       <div class="view-tabs" role="tablist" aria-label="Workspace Section">
-        <button class="tab-btn active" data-tab="overview">Dashboard Overview</button>
-        <button class="tab-btn" data-tab="alerts">Early-Warning Queue</button>
-        <button class="tab-btn" data-tab="warehouse">Data Warehouse &amp; Pipelines</button>
+        <button class="tab-btn active" data-tab="overview" role="tab" aria-selected="true">Dashboard Overview</button>
+        <button class="tab-btn" data-tab="alerts" role="tab" aria-selected="false">Early-Warning Queue</button>
+        <button class="tab-btn" data-tab="warehouse" role="tab" aria-selected="false">Data Warehouse &amp; Pipelines</button>
       </div>
     </div>
   </div>

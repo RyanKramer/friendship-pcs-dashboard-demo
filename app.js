@@ -670,7 +670,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll(".tab-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       state.tab = btn.dataset.tab;
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+      document.querySelectorAll(".tab-btn").forEach(b => { b.classList.toggle("active", b === btn); b.setAttribute("aria-selected", String(b === btn)); });
       ["overview", "alerts", "warehouse"].forEach(t => {
         document.getElementById("tab-" + t).classList.toggle("hidden", t !== state.tab);
       });
@@ -725,7 +725,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.documentElement.classList.toggle("a11y-high-contrast", contrast);
     document.documentElement.classList.toggle("a11y-enhanced-focus", focus);
 
-    document.querySelectorAll("[data-a11y-font]").forEach(btn => {
+    document.querySelectorAll("button[data-a11y-font]").forEach(btn => {
       const active = btn.dataset.a11yFont === font;
       btn.classList.toggle("active", active);
       btn.setAttribute("aria-pressed", String(active));
@@ -743,7 +743,7 @@ document.addEventListener("DOMContentLoaded", () => {
     try { localStorage.setItem(A11Y_KEY, JSON.stringify({ font, contrast, focus })); } catch {}
   }
 
-  document.querySelectorAll("[data-a11y-font]").forEach(btn => {
+  document.querySelectorAll("button[data-a11y-font]").forEach(btn => {
     btn.addEventListener("click", () => {
       a11yPrefs.font = btn.dataset.a11yFont;
       applyA11yPrefs();
@@ -767,3 +767,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   render();
 });
+
+(function () {
+  var t = document.getElementById("btnHighContrast");
+  var toggle = document.getElementById("a11yPanelToggle");
+  var bar = document.querySelector(".a11y-toolbar");
+  if (!toggle || !bar) return;
+  toggle.addEventListener("click", function () {
+    toggle.setAttribute("aria-expanded", String(bar.classList.toggle("is-open")));
+  });
+})();
