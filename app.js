@@ -138,13 +138,16 @@ function populateCampusDropdown() {
 function renderRoleContext() {
   const meta = ROLE_META[state.role];
   const campusLabel = state.campus === "all" ? "All Campuses" : (CAMPUSES.find(c => c.id === state.campus)?.name || "");
-  document.getElementById("roleContext").innerHTML = `
+  const roleContextEl = document.getElementById("roleContext");
+  const roleContextHtml = `
     <div>
       <div class="role-context-title">${meta.title} <span style="font-weight:500;color:var(--ink-muted);font-size:13px;">· ${campusLabel}</span></div>
       <div class="role-context-desc">${meta.desc}</div>
     </div>
     <span class="rbac-badge">${meta.rbac}</span>
   `;
+  // Keep the prerendered markup when it already matches, so the LCP element is not repainted by script.
+  if (roleContextEl.innerHTML !== roleContextHtml) roleContextEl.innerHTML = roleContextHtml;
 }
 
 function renderKPIs(agg, alertsCount) {
@@ -155,7 +158,7 @@ function renderKPIs(agg, alertsCount) {
     { label: "ELA / Math Proficiency", value: `${agg.ela.toFixed(0)}% / ${agg.math.toFixed(0)}%`, sub: "DC CAPE / MAP Benchmark", delta: "+2.4 pts ELA", cls: "up", bar: "teal" },
     { label: "Median Growth %ile", value: agg.growth + "th", sub: `${alertsCount} scholars in active alert queue`, delta: "Above 50th norm", cls: "up", bar: "gold" }
   ];
-  document.getElementById("kpiGrid").innerHTML = cards.map(c => `
+  const kpiHtml = cards.map(c => `
     <div class="kpi-card ${c.bar}">
       <div class="kpi-label"><span>${c.label}</span></div>
       <div class="kpi-value">${c.value}</div>
@@ -165,6 +168,8 @@ function renderKPIs(agg, alertsCount) {
       </div>
     </div>
   `).join("");
+  const kpiEl = document.getElementById("kpiGrid");
+  if (kpiEl.innerHTML !== kpiHtml) kpiEl.innerHTML = kpiHtml;
 }
 
 function showTooltip(e, title, rows) {
