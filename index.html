@@ -91,7 +91,7 @@
       <div class="filter-controls">
         <div class="filter-group">
           <label class="filter-label" for="campusFilter">Campus</label>
-          <select id="campusFilter"></select>
+          <select id="campusFilter"><option value="all">All Campuses (Network Rollup — 15 Sites)</option><option value="armstrong">Armstrong Elementary &amp; Middle (PreK3–8)</option><option value="blow-pierce">Blow Pierce Elementary &amp; Middle (PreK3–8)</option><option value="chamberlain">Chamberlain Elementary &amp; Middle (PreK3–8)</option><option value="ideal">Ideal Elementary &amp; Middle (PreK3–8)</option><option value="southeast">Southeast Elementary &amp; Middle (PreK3–8)</option><option value="woodridge">Woodridge International E&amp;M (PreK3–8)</option><option value="online">Friendship Online Academy (K–8)</option><option value="collegiate">Collegiate Academy &amp; Online (9–12)</option><option value="tech-prep">Technology Preparatory High (9–12)</option></select>
         </div>
         <div class="filter-group">
           <label class="filter-label" for="gradeFilter">Grade Band</label>
@@ -130,10 +130,61 @@
   <!-- Main Workspace -->
   <main class="workspace">
     <!-- Role Context Strip -->
-    <section class="role-context" id="roleContext"></section>
+    <section class="role-context" id="roleContext">
+    <div>
+      <div class="role-context-title">Network Executive Command View <span style="font-weight:500;color:var(--ink-muted);font-size:13px;">· All Campuses</span></div>
+      <div class="role-context-desc">Cross-campus strategic visibility across all 15 Friendship PCS campuses (4,600+ scholars, PreK3–12), equity variance, and automated warehouse health.</div>
+    </div>
+    <span class="rbac-badge">RBAC Scope: Network-Wide · Aggregate + Approved Drilldown</span>
+  </section>
 
     <!-- 5-Column Swiss Grid KPI Row -->
-    <section class="kpi-grid" id="kpiGrid"></section>
+    <section class="kpi-grid" id="kpiGrid">
+    <div class="kpi-card ">
+      <div class="kpi-label"><span>Active Scholars</span></div>
+      <div class="kpi-value">4,648</div>
+      <div class="kpi-meta">
+        <span>15 campuses · PreK3–12</span>
+        <span class="delta up">+2.1% YoY</span>
+      </div>
+    </div>
+  
+    <div class="kpi-card teal">
+      <div class="kpi-label"><span>Avg Daily Attendance</span></div>
+      <div class="kpi-value">93.5%</div>
+      <div class="kpi-meta">
+        <span>Network Target: 95.0%</span>
+        <span class="delta warn">-1.5% vs Goal</span>
+      </div>
+    </div>
+  
+    <div class="kpi-card alert">
+      <div class="kpi-label"><span>Chronic Absenteeism</span></div>
+      <div class="kpi-value">14.7%</div>
+      <div class="kpi-meta">
+        <span>10%+ missed instructional days</span>
+        <span class="delta down">-1.6 pts YoY</span>
+      </div>
+    </div>
+  
+    <div class="kpi-card teal">
+      <div class="kpi-label"><span>ELA / Math Proficiency</span></div>
+      <div class="kpi-value">54% / 49%</div>
+      <div class="kpi-meta">
+        <span>DC CAPE / MAP Benchmark</span>
+        <span class="delta up">+2.4 pts ELA</span>
+      </div>
+    </div>
+  
+    <div class="kpi-card gold">
+      <div class="kpi-label"><span>Median Growth %ile</span></div>
+      <div class="kpi-value">63th</div>
+      <div class="kpi-meta">
+        <span>12 scholars in active alert queue</span>
+        <span class="delta up">Above 50th norm</span>
+      </div>
+    </div>
+  </section>
 
     <!-- TAB 1: OVERVIEW -->
     <div id="tab-overview">
